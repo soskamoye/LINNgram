@@ -1,33 +1,15 @@
-# AyuGram iOS
+# LINNgram — Swiftgram + AyuGram
 
 [ [English](README.md) | Русский ]
 
-**Наш родной клиент AyuGram для iPhone.** Это не Swiftgram, не Lead и не перекраска чужого мода.
+LINNgram основан на [Swiftgram/Telegram-iOS](https://github.com/Swiftgram/Telegram-iOS) с настройками и базовым слоем AyuGram из [stillemptyNOW/AyuGram-iOS](https://github.com/stillemptyNOW/AyuGram-iOS).
 
-Официальный AyuGram есть для [Desktop](https://github.com/AyuGram/AyuGramDesktop) и [Android](https://github.com/AyuGram/AyuGram4A). **Публичного iOS нет.** Этот репозиторий — наш форк: Telegram-iOS + слой Ayu (Ghost mode, история удалённых, фильтры), перенесённый с AyuGram4A.
+Минимальная версия — **iOS 15.0**; это подходит для iPhone 7 с iOS 15.8.8. iOS 14 текущая upstream-ветка не поддерживает.
 
-Исходники официального Telegram для iOS: [stillemptyNOW/Telegram-iOS](https://github.com/stillemptyNOW/Telegram-iOS)
+Экран AyuGram открывается ссылкой `tg://sg/ayu`. Переключатели уведомлений о прочтении и online подключены к TelegramCore. Управление прогрессом загрузки, история удалённых/изменённых сообщений, скрытие рекламы и regex-фильтры пока являются только настройками и не подключены к живым чатам. Замеров производительности на iPhone 7 не проводилось; клиент Telegram остаётся большим приложением.
 
-Linux: [AyuGram-For-Linux](https://github.com/stillemptyNOW/AyuGram-For-Linux)
+Это неофициальный клиент. Вводи данные аккаунта только в сборках, которым доверяешь. Для сборки нужны собственные API-данные с [my.telegram.org](https://my.telegram.org/apps).
 
-## Статус
+Для сборки через GitHub Actions добавь `TELEGRAM_API_ID` и `TELEGRAM_API_HASH` в секреты репозитория, затем запусти **Build LINNgram IPA** во вкладке Actions. Workflow создаёт unsigned artifact и не публикует релиз.
 
-| Часть | Состояние |
-| --- | --- |
-| Модель настроек (`AyuConfig`) | **перенесена с Android** |
-| Правила Ghost mode | **перенесены** |
-| Локальная история удалённых / правок | **перенесена (Swift)** |
-| Regex-фильтры | **перенесены** |
-| Форк исходников Telegram-iOS | [здесь](https://github.com/stillemptyNOW/Telegram-iOS) |
-| Вшивка в живой UI Telegram | дальше — нужен Mac + Xcode |
-| Подписанный `.ipa` | **отсюда одним кликом не появляется** |
-
-`.ipa` собирает Xcode на Mac. Нужны дерево Telegram-iOS и **твой** Apple ID. Пустышку в Releases я не выложу.
-
-Сборка: [docs/BUILD-IPA.md](docs/BUILD-IPA.md)
-
-Почему не Swiftgram: [docs/WHY-NOT-SWIFTGRAM.md](docs/WHY-NOT-SWIFTGRAM.md)
-
-## Лицензия
-
-GPL-3.0.
+Swiftgram использует Bazel и Xcode; инструкции по сборке: [README.md](README.md). В проекте остаются исходные компоненты и условия их лицензий.

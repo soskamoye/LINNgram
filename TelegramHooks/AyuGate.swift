@@ -1,5 +1,7 @@
 import Foundation
 
+/// AyuGram switches used by the TelegramCore networking hooks.
+
 /// Drop-in helper for Telegram-iOS (TelegramCore). Same keys as AyuGramCore.AyuConfig.
 /// Lives inside TelegramCore so Bazel glob picks it up — no new module.
 public enum AyuGate {

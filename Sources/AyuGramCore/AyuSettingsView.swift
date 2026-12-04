@@ -22,7 +22,7 @@ public struct AyuSettingsView: View {
     public var body: some View {
         List {
             Section(header: Text("AyuGram"), footer: Text(ghost
-                ? "Read receipts, online and upload progress are not sent."
+                ? "Read receipts and online status are disabled. Upload progress control is saved for future integration."
                 : "You appear as a normal Telegram client.")) {
                 Toggle("Ghost mode", isOn: ghostBinding)
             }
@@ -35,18 +35,18 @@ public struct AyuSettingsView: View {
             }
 
             Section(header: Text("Message history")) {
-                Toggle("Save deleted messages", isOn: $saveDeleted)
-                Toggle("Save edit history", isOn: $saveEdits)
+                Toggle("Save deleted messages (not connected yet)", isOn: $saveDeleted)
+                Toggle("Save edit history (not connected yet)", isOn: $saveEdits)
                 TextField("Deleted mark", text: $deletedMark)
             }
 
             Section(header: Text("Extra")) {
-                Toggle("Hide ads", isOn: $hideAds)
-                Toggle("Local Premium", isOn: $localPremium)
+                Toggle("Hide ads (not connected yet)", isOn: $hideAds)
+                Toggle("Local Premium display (local setting)", isOn: $localPremium)
             }
 
             Section(header: Text("Filters")) {
-                Toggle("Regex filters", isOn: $filtersOn)
+                Toggle("Regex filters (not connected to chat list yet)", isOn: $filtersOn)
                 Toggle("Case insensitive", isOn: $filtersCI)
                 HStack {
                     TextField("pattern", text: $newFilter)

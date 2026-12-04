@@ -1,69 +1,60 @@
-name: Build AyuGram IPA
+name: Build LINNgram IPA
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - "Sources/**"
-      - "App/**"
-      - ".github/workflows/build-ipa.yml"
-      - "project.yml"
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  test:
+  build:
     runs-on: macos-15
+    timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
-      - name: Swift tests
-        run: swift test --package-path .
-
-  ipa:
-    runs-on: macos-15
-    needs: test
-    steps:
-      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
 
       - name: Select Xcode
-        run: sudo xcode-select -s /Applications/Xcode_16.2.app/Contents/Developer || sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+        run: |
+          XCODE_VERSION="$(python3 -c 'import json; print(json.load(open("versions.json"))["xcode"])')"
+          sudo xcode-select -s "/Applications/Xcode_${XCODE_VERSION}.app/Contents/Developer"
 
-      - name: Install XcodeGen
-        run: brew install xcodegen
-
-      - name: Generate Xcode project
-        run: xcodegen generate
+      - name: Create private build configuration
+        env:
+          TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
+          TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+        run: |
+          test -n "$TELEGRAM_API_ID" || (echo "Set TELEGRAM_API_ID in repository Actions secrets" && exit 1)
+          test -n "$TELEGRAM_API_HASH" || (echo "Set TELEGRAM_API_HASH in repository Actions secrets" && exit 1)
+          python3 - <<'PY'
+          import json, os
+          config = json.load(open("build-system/linn-configuration.example.json"))
+          config["api_id"] = os.environ["TELEGRAM_API_ID"]
+          config["api_hash"] = os.environ["TELEGRAM_API_HASH"]
+          json.dump(config, open("build-system/linn-configuration.json", "w"))
+          PY
 
       - name: Build unsigned IPA
         run: |
-          set -euo pipefail
-          xcodebuild -project AyuGram.xcodeproj -scheme AyuGram -sdk iphoneos \
-            -configuration Release -archivePath build/AyuGram.xcarchive \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
-            archive
-          mkdir -p build/ipa/Payload
-          cp -R build/AyuGram.xcarchive/Products/Applications/AyuGram.app build/ipa/Payload/
-          (cd build/ipa && zip -r ../../AyuGram.ipa Payload)
-          ls -lh AyuGram.ipa
+          python3 -u build-system/Make/Make.py \
+            --bazelUserRoot="/private/var/tmp/_bazel_linngram" \
+            build \
+            --configurationPath="build-system/linn-configuration.json" \
+            --disableProvisioningProfiles \
+            --configuration=release_arm64 \
+            --buildNumber="${GITHUB_RUN_NUMBER}"
 
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
+      - name: Collect IPA
+        run: |
+          mkdir -p build/artifacts
+          find bazel-out -path '*/bin/Telegram/Telegram.ipa' -exec cp {} build/artifacts/LINNgram.ipa \; -print
+          test -s build/artifacts/LINNgram.ipa
+
+      - uses: actions/upload-artifact@v4
         with:
-          name: AyuGram-ios
-          path: AyuGram.ipa
-
-      - name: Attach to GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ios-settings-${{ github.run_number }}
-          name: AyuGram iOS settings ${{ github.run_number }}
-          body: |
-            Unsigned AyuGram settings IPA.
-
-            Ghost / history / filter toggles are real and persist.
-            Full Telegram messenger IPA is built from https://github.com/stillemptyNOW/Telegram-iOS on a Mac.
-
-            Sideload with AltStore or Sideloadly using your Apple ID.
-          files: AyuGram.ipa
+          name: LINNgram-unsigned-IPA
+          path: build/artifacts/LINNgram.ipa
+          if-no-files-found: error
+          retention-days: 7

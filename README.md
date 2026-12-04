@@ -1,70 +1,137 @@
-# AyuGram iOS
+# LINNgram — Swiftgram + AyuGram
 
-[ English | [Русский](README-RU.md) ]
+Supercharged Telegram fork for iOS
 
-**Our native AyuGram client for iPhone.** Not Swiftgram. Not Lead. Not a re-skin.
+This repository is based on [Swiftgram/Telegram-iOS](https://github.com/Swiftgram/Telegram-iOS) with the AyuGram settings/core layer from [stillemptyNOW/AyuGram-iOS](https://github.com/stillemptyNOW/AyuGram-iOS). Minimum supported iOS is **15.0**; this matches iPhone 7 running iOS 15.8.8. iOS 14 is not supported by the current upstream source.
 
-Official AyuGram exists for [Desktop](https://github.com/AyuGram/AyuGramDesktop) and [Android](https://github.com/AyuGram/AyuGram4A). There is **no official iOS build**. This repository is our own fork: Telegram-iOS + the Ayu layer (Ghost mode, deleted-message history, filters) ported from AyuGram4A.
+This is an unofficial third-party client. Do not enter account codes or passwords into builds from sources you do not trust. Build instructions require your own API credentials from [my.telegram.org](https://my.telegram.org/apps).
 
-Source tree of official Telegram for iOS (forked on this account): [stillemptyNOW/Telegram-iOS](https://github.com/stillemptyNOW/Telegram-iOS)
+The Ayu settings screen is opened from the internal link `tg://sg/ayu`. Read receipt and online-presence switches are wired into TelegramCore. Upload-progress control, deleted/edit history, ad hiding, and regex filtering are currently settings only and are not connected to the live chat UI. No performance or memory benchmark on an iPhone 7 has been run; Telegram's full client remains a large app.
 
-Linux desktop packages: [AyuGram-For-Linux](https://github.com/stillemptyNOW/AyuGram-For-Linux)
+To build from GitHub Actions, add `TELEGRAM_API_ID` and `TELEGRAM_API_HASH` as repository Actions secrets, then run **Build LINNgram IPA** from the Actions tab. The workflow produces an unsigned artifact; it does not publish a release. Set up your own trusted signing and installation method before installing it.
 
-## Status
+[<img src="https://developer.apple.com/assets/elements/badges/download-on-the-app-store.svg" height="50">](https://apps.apple.com/app/apple-store/id6471879502?pt=126511626&ct=gh&mt=8)
 
-| Piece | State |
-| --- | --- |
-| Ayu settings model (`AyuConfig`) | **ported from Android** |
-| Ghost mode rules | **ported** |
-| Local deleted / edited history store | **ported (Swift)** |
-| Regex filters | **ported** |
-| Telegram-iOS source fork | [stillemptyNOW/Telegram-iOS](https://github.com/stillemptyNOW/Telegram-iOS) |
-| Wired into the live Telegram UI | next — needs a Mac + Xcode |
-| Signed `.ipa` you can tap-install | **not possible from this repo alone** |
+- Download: [App Store](https://apps.apple.com/app/apple-store/id6471879502?pt=126511626&ct=gh&mt=8)
+- Telegram channel: https://t.me/swiftgram
+- Telegram chat: https://t.me/swiftgramchat
+- TestFlight beta, local chats, translations and other [@SwiftgramLinks](https://t.me/s/SwiftgramLinks)
 
-A real `.ipa` is an Xcode product. It needs a Mac, the official Telegram-iOS Bazel/Xcode tree, and **your** Apple ID (or a paid Developer account). I will not upload a dummy `.ipa` and call it AyuGram.
+Swiftgram's compilation steps are the same as for the official app. Below you'll find a complete compilation guide based on the official app.
 
-How to build when you have a Mac: [docs/BUILD-IPA.md](docs/BUILD-IPA.md)
+# Telegram iOS Source Code Compilation Guide
 
-Why not just rename Swiftgram: [docs/WHY-NOT-SWIFTGRAM.md](docs/WHY-NOT-SWIFTGRAM.md)
+We welcome all developers to use our API and source code to create applications on our platform.
+There are several things we require from **all developers** for the moment.
 
-## What we are cloning from Android
+# Creating your Telegram Application
 
-Ghost mode is on when **all** of these match AyuGram4A:
+1. [**Obtain your own api_id**](https://core.telegram.org/api/obtaining_api_id) for your application.
+2. Please **do not** use the name Telegram for your app — or make sure your users understand that it is unofficial.
+3. Kindly **do not** use our standard logo (white paper plane in a blue circle) as your app's logo.
+3. Please study our [**security guidelines**](https://core.telegram.org/mtproto/security_guidelines) and take good care of your users' data and privacy.
+4. Please remember to publish **your** code too in order to comply with the licences.
 
-- do not send read receipts
-- do not send online status
-- do not send upload progress
-- send an offline packet after you were shown as online
+# Quick Compilation Guide
 
-Plus:
-
-- save deleted messages (not just a cache — same idea as AyuGram4A)
-- save edit history
-- per-chat media save rules
-- regex filters
-- local premium flag
-- hide ads
-- custom deleted / edited marks (`🧹` by default)
-
-See `Sources/AyuGramCore/`.
-
-## Layout
+## Get the Code
 
 ```
-Sources/AyuGramCore/     Swift package — the Ayu brain
-Tests/                   unit tests for ghost / history / filters
-docs/                    IPA build, Telegram-iOS hook points
+git clone --recursive -j8 https://github.com/Swiftgram/Telegram-iOS.git
 ```
 
-## Credits
+## Setup Xcode
 
-- [AyuGram4A](https://github.com/AyuGram/AyuGram4A) — settings and feature semantics
-- [AyuGram Desktop](https://github.com/AyuGram/AyuGramDesktop)
-- [Telegram-iOS](https://github.com/TelegramMessenger/Telegram-iOS)
+Install Xcode (directly from https://developer.apple.com/download/applications or using the App Store).
 
-This project is **not affiliated** with Radolyn Labs or Telegram FZ-LLC. Mentioning AyuGram in the README is required by their fork note.
+## Adjust Configuration
 
-## License
+1. Generate a random identifier:
+```
+openssl rand -hex 8
+```
+2. Create a new Xcode project. Use `Swiftgram` as the Product Name. Use `org.{identifier from step 1}` as the Organization Identifier.
+3. Open `Keychain Access` and navigate to `Certificates`. Locate `Apple Development: your@email.address (XXXXXXXXXX)` and double tap the certificate. Under `Details`, locate `Organizational Unit`. This is the Team ID.
+4. Edit `build-system/template_minimal_development_configuration.json`. Use data from the previous steps.
 
-GPL-3.0, same family as Telegram-iOS / AyuGram.
+## Generate an Xcode project
+
+```
+python3 build-system/Make/Make.py \
+    --cacheDir="$HOME/telegram-bazel-cache" \
+    generateProject \
+    --configurationPath=build-system/template_minimal_development_configuration.json \
+    --xcodeManagedCodesigning
+```
+
+# Advanced Compilation Guide
+
+## Xcode
+
+1. Copy and edit `build-system/appstore-configuration.json`.
+2. Copy `build-system/fake-codesigning`. Create and download provisioning profiles, using the `profiles` folder as a reference for the entitlements.
+3. Generate an Xcode project:
+```
+python3 build-system/Make/Make.py \
+    --cacheDir="$HOME/telegram-bazel-cache" \
+    generateProject \
+    --configurationPath=configuration_from_step_1.json \
+    --codesigningInformationPath=directory_from_step_2
+```
+
+## IPA
+
+1. Repeat the steps from the previous section. Use distribution provisioning profiles.
+2. Run:
+```
+python3 build-system/Make/Make.py \
+    --cacheDir="$HOME/telegram-bazel-cache" \
+    build \
+    --configurationPath=...see previous section... \
+    --codesigningInformationPath=...see previous section... \
+    --buildNumber=100001 \
+    --configuration=release_arm64
+```
+
+# FAQ
+
+## Xcode is stuck at "build-request.json not updated yet"
+
+Occasionally, you might observe the following message in your build log:
+```
+"/Users/xxx/Library/Developer/Xcode/DerivedData/Telegram-xxx/Build/Intermediates.noindex/XCBuildData/xxx.xcbuilddata/build-request.json" not updated yet, waiting...
+```
+
+Should this occur, simply cancel the ongoing build and initiate a new one.
+
+## Telegram_xcodeproj: no such package
+
+Following a system restart, the auto-generated Xcode project might encounter a build failure accompanied by this error:
+```
+ERROR: Skipping '@rules_xcodeproj_generated//generator/Telegram/Telegram_xcodeproj:Telegram_xcodeproj': no such package '@rules_xcodeproj_generated//generator/Telegram/Telegram_xcodeproj': BUILD file not found in directory 'generator/Telegram/Telegram_xcodeproj' of external repository @rules_xcodeproj_generated. Add a BUILD file to a directory to mark it as a package.
+```
+
+If you encounter this issue, re-run the project generation steps in the README.
+
+
+# Tips
+
+## Codesigning is not required for simulator-only builds
+
+Add `--disableProvisioningProfiles`:
+```
+python3 build-system/Make/Make.py \
+    --cacheDir="$HOME/telegram-bazel-cache" \
+    generateProject \
+    --configurationPath=path-to-configuration.json \
+    --codesigningInformationPath=path-to-provisioning-data \
+    --disableProvisioningProfiles
+```
+
+## Versions
+
+Each release is built using a specific Xcode version (see `versions.json`). The helper script checks the versions of the installed software and reports an error if they don't match the ones specified in `versions.json`. It is possible to bypass these checks:
+
+```
+python3 build-system/Make/Make.py --overrideXcodeVersion build ... # Don't check the version of Xcode
+```
