@@ -109,6 +109,7 @@ then
 		echo "FFmpeg source not found at $SOURCE"
 		exit 1
 	fi
+	chmod +x "$SOURCE/configure"
 
 	for RAW_ARCH in $ARCHS
 	do
