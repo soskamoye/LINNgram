@@ -23,8 +23,8 @@
     path = third-party/dav1d/dav1d
     url = https://github.com/ali-fareed/dav1d.git
 [submodule "third-party/td/td"]
-    path = third-party/td/td
-    url = https://github.com/tdlib/td
+	path = third-party/td/td
+	url = https://github.com/tdlib/td.git
 [submodule "third-party/wallet-engine"]
     path = third-party/wallet-engine/wallet-engine
     url = https://github.com/i582/wallet-engine.git
