@@ -48,11 +48,11 @@ jobs:
         run: |
           python3 -u build-system/Make/Make.py \
             --bazelUserRoot="/private/var/tmp/_bazel_linngram" \
+            --overrideXcodeVersion \
             build \
             --configurationPath="build-system/linn-configuration.json" \
             --codesigningInformationPath="build-system/fake-codesigning" \
             --disableProvisioningProfiles \
-            --overrideXcodeVersion \
             --configuration=release_arm64 \
             --buildNumber="${GITHUB_RUN_NUMBER}"
 
