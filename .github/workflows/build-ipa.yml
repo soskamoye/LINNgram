@@ -29,6 +29,17 @@ jobs:
           echo "Using $XCODE_APP"
           sudo xcode-select -s "$XCODE_APP/Contents/Developer"
 
+      - name: Adapt Bazel options for 8.4.2
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          path = Path(".bazelrc")
+          source = path.read_text()
+          option = "build --noincompatible_target_cpu_from_platform\n"
+          path.write_text(source.replace(option, "", 1))
+          PY
+
       - name: Create private build configuration
         env:
           TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
