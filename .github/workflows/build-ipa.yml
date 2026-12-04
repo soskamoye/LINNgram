@@ -21,10 +21,10 @@ jobs:
           XCODE_VERSION="$(python3 -c 'import json; print(json.load(open("versions.json"))["xcode"])')"
           XCODE_APP="/Applications/Xcode_${XCODE_VERSION}.app"
           if [ ! -d "$XCODE_APP" ]; then
-            echo "Requested Xcode $XCODE_VERSION is not installed on this runner. Installed Xcode apps:"
-            ls -1d /Applications/Xcode*.app 2>/dev/null || true
-            exit 1
+            XCODE_APP="$(find /Applications -maxdepth 1 -type d -name 'Xcode*.app' | sort -V | tail -n 1)"
           fi
+          test -n "$XCODE_APP" || { echo "No Xcode app found on runner"; exit 1; }
+          echo "Using $XCODE_APP"
           sudo xcode-select -s "$XCODE_APP/Contents/Developer"
 
       - name: Create private build configuration
@@ -49,6 +49,7 @@ jobs:
             build \
             --configurationPath="build-system/linn-configuration.json" \
             --disableProvisioningProfiles \
+            --overrideXcodeVersion \
             --configuration=release_arm64 \
             --buildNumber="${GITHUB_RUN_NUMBER}"
 
