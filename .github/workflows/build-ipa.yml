@@ -80,6 +80,22 @@ jobs:
           if source.count(old) != 1:
               raise SystemExit("Expected optional iOS 27 division API block not found")
           path.write_text(source.replace(old, "        return nil", 1))
+
+          path = Path("third-party/webrtc/webrtc/modules/video_coding/codecs/h264/h264_decoder_impl.cc")
+          source = path.read_text()
+          replacements = {
+              "  av_frame->reordered_opaque = context->reordered_opaque;":
+                  "  // FFmpeg 8 carries decoded timestamps through AVPacket::pts.",
+              "  av_context_->reordered_opaque = frame_timestamp_us;":
+                  "  packet->pts = frame_timestamp_us;",
+              "  RTC_DCHECK_EQ(av_frame_->reordered_opaque, frame_timestamp_us);":
+                  "  RTC_DCHECK_EQ(av_frame_->pts, frame_timestamp_us);",
+          }
+          for old, new in replacements.items():
+              if source.count(old) != 1:
+                  raise SystemExit("Expected FFmpeg timestamp compatibility line not found")
+              source = source.replace(old, new, 1)
+          path.write_text(source)
           PY
 
       - name: Create private build configuration
