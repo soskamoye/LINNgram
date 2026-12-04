@@ -2,7 +2,6 @@ import Foundation
 import Postbox
 internal import TelegramApi
 import SwiftSignalKit
-import AyuTelegramHooks
 
 
 func _internal_applyMaxReadIndexInteractively(postbox: Postbox, stateManager: AccountStateManager, index: MessageIndex) -> Signal<Void, NoError> {
@@ -104,9 +103,7 @@ func _internal_applyMaxReadIndexInteractively(transaction: Transaction, stateMan
             }
         }
     } else if index.id.peerId.namespace == Namespaces.Peer.CloudUser || index.id.peerId.namespace == Namespaces.Peer.CloudGroup || index.id.peerId.namespace == Namespaces.Peer.CloudChannel {
-        if AyuGate.sendReadPackets {
-            stateManager.notifyAppliedIncomingReadMessages([index.id])
-        }
+        stateManager.notifyAppliedIncomingReadMessages([index.id])
     }
 }
 

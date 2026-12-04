@@ -12,7 +12,6 @@ sgdeps = [
 ]
 
 sgsrc = [
-    "//TelegramHooks:AyuTelegramHooks",
     "//Swiftgram/SGIQTP:SGIQTP",
     # MARK: Swiftgram
     "//Swiftgram/SGServerSuggestions:SGServerSuggestions",

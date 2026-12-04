@@ -1,7 +1,6 @@
 import SGDebugUI
 import SGSettingsUI
 import SGStrings
-import AyuGramCore
 import UndoUI
 //
 import AccountContext
@@ -34,9 +33,6 @@ func sgHandleInternalUrlRoute(context: AccountContext, parsedUrl: URL, navigatio
         return true
     case "settings":
         navigationController?.pushViewController(sgSettingsController(context: context))
-        return true
-    case "ayu", "ayugram":
-        navigationController?.pushViewController(AyuSettingsController(context: context))
         return true
     case "ios_settings":
         context.sharedContext.applicationBindings.openSettings()

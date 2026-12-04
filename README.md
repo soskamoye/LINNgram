@@ -2,11 +2,11 @@
 
 Supercharged Telegram fork for iOS
 
-This repository is based on [Swiftgram/Telegram-iOS](https://github.com/Swiftgram/Telegram-iOS) with the AyuGram settings/core layer from [stillemptyNOW/AyuGram-iOS](https://github.com/stillemptyNOW/AyuGram-iOS). Minimum supported iOS is **15.0**; this matches iPhone 7 running iOS 15.8.8. iOS 14 is not supported by the current upstream source.
+This repository is based on Telegram-iOS with LinnGram branding. Minimum supported iOS is **15.0**; this matches iPhone 7 running iOS 15.8.8. iOS 14 is not supported by the current upstream source.
 
 This is an unofficial third-party client. Do not enter account codes or passwords into builds from sources you do not trust. Build instructions require your own API credentials from [my.telegram.org](https://my.telegram.org/apps).
 
-The Ayu settings screen is opened from the internal link `tg://sg/ayu`. Read receipt and online-presence switches are wired into TelegramCore. Upload-progress control, deleted/edit history, ad hiding, and regex filtering are currently settings only and are not connected to the live chat UI. No performance or memory benchmark on an iPhone 7 has been run; Telegram's full client remains a large app.
+LinnGram uses the standard Telegram-iOS account and messaging behavior. No performance or memory benchmark on an iPhone 7 has been run; Telegram's full client remains a large app.
 
 To build from GitHub Actions, add `TELEGRAM_API_ID` and `TELEGRAM_API_HASH` as repository Actions secrets, then run **Build LINNgram IPA** from the Actions tab. The workflow produces an unsigned artifact; it does not publish a release. Set up your own trusted signing and installation method before installing it.
 

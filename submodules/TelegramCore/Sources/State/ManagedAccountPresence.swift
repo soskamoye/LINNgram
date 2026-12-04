@@ -3,7 +3,6 @@ internal import TelegramApi
 import Postbox
 import SwiftSignalKit
 import MtProtoKit
-import AyuTelegramHooks
 
 private typealias SignalKitTimer = SwiftSignalKit.Timer
 
@@ -46,17 +45,6 @@ private final class AccountPresenceManagerImpl {
     private func updatePresence(_ isOnline: Bool) {
         let request: Signal<Api.Bool, MTRpcError>
         if isOnline {
-            if !AyuGate.sendOnlinePackets {
-                if AyuGate.sendOfflinePacketAfterOnline {
-                    self.onlineTimer?.invalidate()
-                    self.onlineTimer = nil
-                    request = self.network.request(Api.functions.account.updateStatus(offline: .boolTrue))
-                } else {
-                    self.onlineTimer?.invalidate()
-                    self.onlineTimer = nil
-                    return
-                }
-            } else {
             let timer = SignalKitTimer(timeout: 30.0, repeat: false, completion: { [weak self] in
                 guard let strongSelf = self else {
                     return
@@ -66,7 +54,6 @@ private final class AccountPresenceManagerImpl {
             self.onlineTimer = timer
             timer.start()
             request = self.network.request(Api.functions.account.updateStatus(offline: .boolFalse))
-            }
         } else {
             self.onlineTimer?.invalidate()
             self.onlineTimer = nil

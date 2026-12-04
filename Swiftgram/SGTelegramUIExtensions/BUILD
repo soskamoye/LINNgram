@@ -15,7 +15,6 @@ swift_library(
     module_name = "SGTelegramUIExtensions",
     srcs = glob(["Sources/**/*.swift"]),
     deps = [
-        "//Sources/AyuGramCore:AyuGramCore",
         "//Swiftgram/SGDebugUI:SGDebugUI",
         "//Swiftgram/SGSettingsUI:SGSettingsUI",
         "//Swiftgram/SGStrings:SGStrings",
