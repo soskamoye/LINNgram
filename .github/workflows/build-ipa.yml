@@ -1,0 +1,69 @@
+name: Build AyuGram IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "Sources/**"
+      - "App/**"
+      - ".github/workflows/build-ipa.yml"
+      - "project.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Swift tests
+        run: swift test --package-path .
+
+  ipa:
+    runs-on: macos-15
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_16.2.app/Contents/Developer || sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build unsigned IPA
+        run: |
+          set -euo pipefail
+          xcodebuild -project AyuGram.xcodeproj -scheme AyuGram -sdk iphoneos \
+            -configuration Release -archivePath build/AyuGram.xcarchive \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            archive
+          mkdir -p build/ipa/Payload
+          cp -R build/AyuGram.xcarchive/Products/Applications/AyuGram.app build/ipa/Payload/
+          (cd build/ipa && zip -r ../../AyuGram.ipa Payload)
+          ls -lh AyuGram.ipa
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AyuGram-ios
+          path: AyuGram.ipa
+
+      - name: Attach to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ios-settings-${{ github.run_number }}
+          name: AyuGram iOS settings ${{ github.run_number }}
+          body: |
+            Unsigned AyuGram settings IPA.
+
+            Ghost / history / filter toggles are real and persist.
+            Full Telegram messenger IPA is built from https://github.com/stillemptyNOW/Telegram-iOS on a Mac.
+
+            Sideload with AltStore or Sideloadly using your Apple ID.
+          files: AyuGram.ipa
