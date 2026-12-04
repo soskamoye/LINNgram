@@ -40,6 +40,18 @@ jobs:
           path.write_text(source.replace(option, "", 1))
           PY
 
+      - name: Configure unsigned device packaging
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("build-system/bazel-rules/rules_apple/apple/internal/ios_rules.bzl")
+          source = path.read_text()
+          old = "if platform_prerequisites.platform.is_device:\n        processor_partials.append(\n            partials.provisioning_profile_partial("
+          new = "if platform_prerequisites.platform.is_device and \"disable_legacy_signing\" not in features:\n        processor_partials.append(\n            partials.provisioning_profile_partial("
+          assert source.count(old) == 6, "rules_apple profile guards changed; review required"
+          path.write_text(source.replace(old, new))
+          PY
+
       - name: Create private build configuration
         env:
           TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
@@ -77,6 +89,7 @@ jobs:
           python3 -u build-system/Make/Make.py \
             --bazelUserRoot="/private/var/tmp/_bazel_linngram" \
             --overrideXcodeVersion \
+            --bazelArguments="--features=disable_legacy_signing" \
             build \
             --configurationPath="build-system/linn-configuration.json" \
             --xcodeManagedCodesigning \
