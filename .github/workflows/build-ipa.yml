@@ -44,12 +44,13 @@ jobs:
           json.dump(config, open("build-system/linn-configuration.json", "w"))
           PY
 
-      - name: Build unsigned IPA
+      - name: Build TrollStore IPA
         run: |
           python3 -u build-system/Make/Make.py \
             --bazelUserRoot="/private/var/tmp/_bazel_linngram" \
             build \
             --configurationPath="build-system/linn-configuration.json" \
+            --codesigningInformationPath="build-system/fake-codesigning" \
             --disableProvisioningProfiles \
             --overrideXcodeVersion \
             --configuration=release_arm64 \
