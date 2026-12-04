@@ -44,6 +44,23 @@ jobs:
           json.dump(config, open("build-system/linn-configuration.json", "w"))
           PY
 
+      - name: Set LinnGram app metadata
+        run: |
+          python3 - <<'PY'
+          import json
+          path = "build-system/linn-configuration.json"
+          with open(path) as f:
+              config = json.load(f)
+          config["bundle_id"] = "app.linngram.ios"
+          config["is_internal_build"] = "false"
+          config["is_appstore_build"] = "false"
+          config["app_specific_url_scheme"] = "tg"
+          config["enable_siri"] = False
+          config["enable_icloud"] = False
+          with open(path, "w") as f:
+              json.dump(config, f)
+          PY
+
       - name: Build TrollStore IPA
         run: |
           python3 -u build-system/Make/Make.py \
@@ -59,7 +76,8 @@ jobs:
       - name: Collect IPA
         run: |
           mkdir -p build/artifacts
-          find bazel-out -path '*/bin/Telegram/Telegram.ipa' -exec cp {} build/artifacts/LINNgram.ipa \; -print
+          test -s bazel-bin/Telegram/Telegram.ipa
+          cp bazel-bin/Telegram/Telegram.ipa build/artifacts/LINNgram.ipa
           test -s build/artifacts/LINNgram.ipa
 
       - uses: actions/upload-artifact@v4

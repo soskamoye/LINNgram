@@ -20,7 +20,7 @@ swift_library(
         "//Swiftgram/SGSettingsUI:SGSettingsUI",
         "//Swiftgram/SGStrings:SGStrings",
         "//submodules/AccountContext:AccountContext",
-        "//submodules/ChatControllerInteraction:ChatControllerInteraction",
+        "//submodules/TelegramUI/Components/ChatControllerInteraction:ChatControllerInteraction",
         "//submodules/ChatPresentationInterfaceState:ChatPresentationInterfaceState",
         "//submodules/ContactListUI:ContactListUI",
         "//submodules/ContextUI:ContextUI",

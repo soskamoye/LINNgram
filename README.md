@@ -1,4 +1,4 @@
-# LINNgram — Swiftgram + AyuGram
+# LinnGram
 
 Supercharged Telegram fork for iOS
 
