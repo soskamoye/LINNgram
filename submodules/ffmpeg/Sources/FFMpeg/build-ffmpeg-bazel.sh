@@ -110,6 +110,7 @@ then
 		exit 1
 	fi
 	chmod +x "$SOURCE/configure"
+	find "$SOURCE" -type f -name '*.sh' -exec chmod +x {} +
 
 	for RAW_ARCH in $ARCHS
 	do
