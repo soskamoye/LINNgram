@@ -315,7 +315,8 @@ class BazelCommandLine:
             combined_arguments += ['--spawn_strategy=sandboxed']
 
         if self.disable_provisioning_profiles:
-            combined_arguments += ['--//Telegram:disableProvisioningProfiles', '--features=disable_legacy_signing']
+            combined_arguments += ['--//Telegram:disableProvisioningProfiles']
+        combined_arguments += ['--features=disable_legacy_signing']
 
         combined_arguments += self.common_args
         combined_arguments += self.common_build_args
