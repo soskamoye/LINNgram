@@ -89,7 +89,6 @@ jobs:
           python3 -u build-system/Make/Make.py \
             --bazelUserRoot="/private/var/tmp/_bazel_linngram" \
             --overrideXcodeVersion \
-            --bazelArguments="--features=disable_legacy_signing" \
             build \
             --configurationPath="build-system/linn-configuration.json" \
             --xcodeManagedCodesigning \
