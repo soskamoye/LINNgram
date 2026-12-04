@@ -29,21 +29,6 @@ jobs:
           echo "Using $XCODE_APP"
           sudo xcode-select -s "$XCODE_APP/Contents/Developer"
 
-      - name: Patch rules_apple for Bazel 9
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-
-          path = Path("build-system/bazel-rules/rules_apple/apple/internal/platform_support.bzl")
-          source = path.read_text()
-          old = "    platform = apple_fragment.multi_arch_platform(platform_type_attr)"
-          new = "    platform = apple_fragment.single_arch_platform"
-          if old in source:
-              path.write_text(source.replace(old, new, 1))
-          elif new not in source:
-              raise SystemExit("Unexpected rules_apple platform lookup; refusing to build")
-          PY
-
       - name: Create private build configuration
         env:
           TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
