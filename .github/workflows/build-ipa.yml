@@ -52,6 +52,31 @@ jobs:
           path.write_text(source.replace(old, new))
           PY
 
+      - name: Keep optional iOS 27 reserved-region calls out of the selected SDK
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          path = Path("submodules/Display/Source/ReservedArea.swift")
+          source = path.read_text()
+          old = """    if #available(iOS 27.1, *) {
+          return view.reservedRegions(kind: .occlusion).filter(\\.isActive).map(\\.frame)
+          }
+          return []"""
+          if source.count(old) != 1:
+              raise SystemExit("Expected optional iOS 27 occlusion API block not found")
+          path.write_text(source.replace(old, "    return []", 1))
+
+          path = Path("submodules/Display/Source/WindowContent.swift")
+          source = path.read_text()
+          old = """        if #available(iOS 27.1, *) {
+                  return self.eventView.reservedRegions(kind: .division).first(where: \\.isActive)?.frame
+              }
+              return nil"""
+          if source.count(old) != 1:
+              raise SystemExit("Expected optional iOS 27 division API block not found")
+          path.write_text(source.replace(old, "        return nil", 1))
+          PY
       - name: Create private build configuration
         env:
           TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
