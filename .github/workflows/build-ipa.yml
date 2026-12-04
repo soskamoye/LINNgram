@@ -51,7 +51,7 @@ jobs:
             --overrideXcodeVersion \
             build \
             --configurationPath="build-system/linn-configuration.json" \
-            --codesigningInformationPath="build-system/fake-codesigning" \
+            --xcodeManagedCodesigning \
             --disableProvisioningProfiles \
             --configuration=release_arm64 \
             --buildNumber="${GITHUB_RUN_NUMBER}"
