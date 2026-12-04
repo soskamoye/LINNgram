@@ -96,6 +96,13 @@ jobs:
                   raise SystemExit("Expected FFmpeg timestamp compatibility line not found")
               source = source.replace(old, new, 1)
           path.write_text(source)
+
+          path = Path("submodules/TgVoipWebrtc/tgcalls/tgcalls/v2/NativeNetworkingImpl.h")
+          source = path.read_text()
+          old = '#include "api/environment/deprecated_global_field_trials.h"\n'
+          if source.count(old) != 1:
+              raise SystemExit("Expected unused WebRTC field-trials include not found")
+          path.write_text(source.replace(old, "", 1))
           PY
 
       - name: Create private build configuration
