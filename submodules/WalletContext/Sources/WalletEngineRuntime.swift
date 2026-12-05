@@ -786,7 +786,8 @@ actor WalletEngineRuntime {
             }
             let data = try await self.requireClient().prepareTransfer(request: PrepareTransferRequest(
                 operationId: operationId,
-                intent: intent
+                intent: intent,
+                gaslessMessages: nil
             ))
             return (config.recordId, data)
         }
