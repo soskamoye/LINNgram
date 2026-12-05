@@ -128,6 +128,19 @@ jobs:
           if source.count(old) > 1:
               raise SystemExit("Expected newer WebRTC drop callback signature not found")
           path.write_text(source.replace(old, "                        bool is_end_of_temporal_unit);", 1))
+
+          for filename in (
+              "submodules/TgVoipWebrtc/tgcalls/tgcalls/group/GroupFrameTransformer.h",
+              "submodules/TgVoipWebrtc/tgcalls/tgcalls/group/GroupFrameTransformer.cpp",
+          ):
+              path = Path(filename)
+              source = path.read_text()
+              source = source.replace("webrtc::ArrayView", "rtc::ArrayView")
+              source = source.replace(
+                  "webrtc::H264::FindNaluIndices(frame)",
+                  "webrtc::H264::FindNaluIndices(frame.data(), frame.size())",
+              )
+              path.write_text(source)
           PY
 
       - name: Create private build configuration
