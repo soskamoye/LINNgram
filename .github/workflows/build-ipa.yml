@@ -136,6 +136,17 @@ jobs:
                   "webrtc::H264::FindNaluIndices(frame.data(), frame.size())",
               )
               path.write_text(source)
+
+          path = Path("submodules/TgVoipWebrtc/tgcalls/tgcalls/group/GroupInstanceReferenceImpl.cpp")
+          source = path.read_text()
+          old = "    void OnUnDemuxableRtpPacket(const webrtc::RtpPacketReceived &packet) override {"
+          if source.count(old) != 1:
+              raise SystemExit("Expected newer WebRTC RTP observer callback not found")
+          source = source.replace(old, "    void OnUnDemuxableRtpPacket(const webrtc::RtpPacketReceived &packet) {")
+          old = "        config.disable_payload_type_demuxing = true;\n"
+          if source.count(old) != 1:
+              raise SystemExit("Expected newer WebRTC demux configuration not found")
+          path.write_text(source.replace(old, "", 1))
           PY
 
       - name: Create private build configuration
