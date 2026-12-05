@@ -55,10 +55,10 @@ jobs:
       - name: Keep optional iOS 27 reserved-region calls out of the selected SDK
         run: |
           # This repository's TgVoipWebrtc BUILD file combines the iOS 11.13
-          # tgcalls API with its later v2 WASM call core. Keep the pinned legacy
-          # engine, and overlay only the newer WASM sources required by BUILD.
+          # tgcalls legacy engine with later v2/group/WASM call APIs. Keep the
+          # pinned legacy engine and overlay the newer APIs required by BUILD.
           git -C submodules/TgVoipWebrtc/tgcalls fetch --depth=1 origin 690e8150f36ce6d7144cc11aa12217a31f1f3e5d
-          git -C submodules/TgVoipWebrtc/tgcalls checkout FETCH_HEAD -- tgcalls/v2wasm
+          git -C submodules/TgVoipWebrtc/tgcalls checkout FETCH_HEAD -- tgcalls/v2 tgcalls/v2wasm tgcalls/group
           python3 - <<'PY'
           from pathlib import Path
 
