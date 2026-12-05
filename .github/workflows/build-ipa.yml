@@ -103,6 +103,25 @@ jobs:
           if source.count(old) != 1:
               raise SystemExit("Expected unused WebRTC field-trials include not found")
           path.write_text(source.replace(old, "", 1))
+
+          path = Path("submodules/TgVoipWebrtc/tgcalls/tgcalls/platform/darwin/CustomSimulcastEncoderAdapter.cpp")
+          source = path.read_text()
+          old = '#include "api/video/video_common.h"\n'
+          if source.count(old) != 2:
+              raise SystemExit("Expected obsolete WebRTC video_common includes not found")
+          source = source.replace(old, "")
+          anchor = '#include "api/video/video_codec_constants.h"\n'
+          if source.count(anchor) != 2:
+              raise SystemExit("Expected WebRTC video constants includes not found")
+          source = source.replace(anchor, anchor + '#include "api/video/video_frame_type.h"\n', 1)
+          path.write_text(source)
+
+          path = Path("submodules/TgVoipWebrtc/tgcalls/tgcalls/platform/darwin/CustomSimulcastEncoderAdapter.h")
+          source = path.read_text()
+          old = "                        bool is_end_of_temporal_unit) override;"
+          if source.count(old) != 1:
+              raise SystemExit("Expected newer WebRTC drop callback signature not found")
+          path.write_text(source.replace(old, "                        bool is_end_of_temporal_unit);", 1))
           PY
 
       - name: Create private build configuration
