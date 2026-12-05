@@ -147,6 +147,17 @@ jobs:
           if source.count(old) != 1:
               raise SystemExit("Expected newer WebRTC demux configuration not found")
           path.write_text(source.replace(old, "", 1))
+
+          path = Path("submodules/TgVoipWebrtc/tgcalls/tgcalls/v2/InstanceV2CompatImpl.cpp")
+          source = path.read_text()
+          for old in (
+              "            factoryOptions.external_transport_security = true;\n",
+              "            peerConnectionDependencies.dtls_transport_factory = std::make_unique<MtProtoDtlsTransportFactory>(_encryptionKey);\n",
+          ):
+              if source.count(old) != 1:
+                  raise SystemExit("Expected optional newer WebRTC transport setting not found")
+              source = source.replace(old, "", 1)
+          path.write_text(source)
           PY
 
       - name: Create private build configuration
